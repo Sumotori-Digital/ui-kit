@@ -7,7 +7,7 @@
     }
 
     .field-label {
-        @apply flex items-center gap-1.5;
+        @apply flex h-3.5 items-center gap-1.5;
     }
 
     .field > section > label {

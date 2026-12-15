@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <body>
-<th:block th:fragment="photo(url, title, deleteUrl)">
+<th:block th:fragment="photo(url, title, deleteUrl, thumbnailUrl)">
         <li
                                                         data-viewer-item
             th:attr="data-url=@{${url}}, data-title=${title}"
@@ -13,7 +13,7 @@
                 aria-label="Открыть фото"
             >
                 <img
-                    th:src="@{${url}}"
+                    th:src="${thumbnailUrl != null} ? @{${thumbnailUrl}} : @{${url}}"
                     alt=""
                     loading="lazy"
                     onerror="

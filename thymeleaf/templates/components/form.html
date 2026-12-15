@@ -42,7 +42,7 @@
                 </button>
             </span>
         </div>
-        <div data-popover aria-hidden="true" x-bind:aria-hidden="!open">
+        <div data-popover aria-hidden="true" x-bind:aria-hidden="String(!open)">
             <header>
                 <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="Назад" x-on:click="shift(-1)"
                         x-bind:aria-label="view === 'years' ? 'Предыдущие годы' : 'Предыдущий год'">
@@ -103,7 +103,7 @@
             </button>
         </span>
     </div>
-    <div data-popover data-align="end" aria-hidden="true" x-bind:aria-hidden="!open">
+    <div data-popover data-align="end" aria-hidden="true" x-bind:aria-hidden="String(!open)">
         <header>
             <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="Назад" x-on:click="shift(-1)"
                     x-bind:aria-label="{days: 'Предыдущий месяц', months: 'Предыдущий год', years: 'Предыдущие годы'}[view]">
@@ -165,7 +165,7 @@
     </label>
 </div>
 
-<div th:fragment="checkboxControl" class="field" th:classappend="${cls}">
+<div th:fragment="checkboxControl" class="field" th:classappend="${cls}" th:attr="data-size=${size}">
     <label class="label gap-2">
         <input th:id="${id}" type="checkbox" class="input" th:name="${name}" th:value="${value ?: 'true'}"
                th:checked="${checked == true}" th:attr="data-model=${model}"

@@ -911,7 +911,7 @@
 ~{components/form :: monthField(name='firstRegisteredAt', label='Первая регистрация')}   # месяц и год: маска ММ.ГГГГ и выбор месяца в календаре, клик по году открывает выбор года; поле формы YearMonth с @DateTimeFormat(pattern = "MM.yyyy")
 ~{components/form :: textareaField(name='note', label='Комментарий', rows=3)}
 ~{components/form :: checkbox(name='active', label='Активен', checked=${form.active})}
-~{components/form :: checkboxControl(id='f-delivery', name='withDelivery', label='…', model='delivery')}   # без th:object; model – переменная Alpine
+~{components/form :: checkboxControl(id='f-delivery', name='withDelivery', label='…', model='delivery')}   # без th:object; model – переменная Alpine; size='sm' – высота маленькой кнопки, для строки с кнопками data-size="sm"
 ~{components/form :: switch(name='completed', label='Завершено', checked=${form.completed}, model='completed')}
 ~{components/form :: switchControl(id='ended', label='Работа завершена', checked=…, model='ended', fillDate='endDate')}   # fillDate – id даты, которую заполнить сегодняшней
 ~{components/money :: money(name='amount', label='Сумма')}   # с th:object
@@ -1470,7 +1470,7 @@
             </ul>
         </div>
     </div>
-    <p class="sg-note">Демо не отправляет файлы: транспорт ниже имитирует отсутствие связи. Повтор использует тот же файл. Разметка Thymeleaf: components/gallery :: photo(url, title, deleteUrl) и pending.</p>
+    <p class="sg-note">Демо не отправляет файлы: транспорт ниже имитирует отсутствие связи. Повтор использует тот же файл. Разметка Thymeleaf: components/gallery :: photo(url, title, deleteUrl, thumbnailUrl) и pending.</p>
     <script>uiPhotos.upload = function () { return Promise.reject(new Error('Демо: нет связи. Можно повторить загрузку')); };</script>
     <h3 class="sg-title">Навигация и уведомления</h3>
     <p class="sg-note">Оболочка приложения подключает sidebar-navigation.js после меню и navigation.js после main. Пути задаёт приложение через data-navigation-exclude. Метка data-ui-toast передаёт серверное уведомление общему модулю.</p>

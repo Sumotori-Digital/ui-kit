@@ -1,4 +1,16 @@
 @layer components {
+    [data-popover][data-mobile-layer] {
+        @apply fixed m-0 min-w-0 overflow-y-auto overscroll-contain;
+    }
+
+    [data-popover][data-mobile-layer][aria-hidden='true'] {
+        @apply hidden;
+    }
+
+    [data-popover][data-mobile-layer]:not(:popover-open) {
+        @apply hidden;
+    }
+
     @media (pointer: coarse) {
         .sidebar nav li > :is(a, button),
         .sidebar nav li > details > summary,
@@ -149,18 +161,6 @@
         .viewer > * {
             @apply w-full max-w-full rounded-none;
             max-height: var(--ui-viewport-height, 100dvh);
-        }
-
-        [data-popover][data-mobile-layer] {
-            @apply fixed m-0 overflow-y-auto overscroll-contain;
-        }
-
-        [data-popover][data-mobile-layer][aria-hidden='true'] {
-            @apply hidden;
-        }
-
-        [data-popover][data-mobile-layer]:not(:popover-open) {
-            @apply hidden;
         }
 
         .date-picker > [data-popover] {

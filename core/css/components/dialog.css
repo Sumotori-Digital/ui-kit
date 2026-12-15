@@ -38,8 +38,12 @@
         @apply -m-1 min-h-0 overflow-y-auto p-1;
     }
 
-    .dialog > * > section:has(.combobox, .select:not(select), .multi-select, .date-picker, .month-picker) {
+    :root:not(.ui-mobile-layer) .dialog > * > section:has(.combobox, .select:not(select), .multi-select, .date-picker, .month-picker) {
         @apply overflow-visible;
+    }
+
+    .ui-mobile-layer .dialog > * > section [data-popover][aria-hidden='true'] {
+        @apply fixed;
     }
 
     .alert-dialog > * > header {

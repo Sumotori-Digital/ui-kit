@@ -118,7 +118,7 @@
     }
 
     function popup(popover) {
-        if (!layered || !small.matches) return;
+        if (!layered || !(small.matches || popover.closest('dialog'))) return;
         var open = popover.getAttribute('aria-hidden') === 'false';
         if (!open) {
             if (popover.matches(':popover-open')) popover.hidePopover();
@@ -166,6 +166,7 @@
     function restorePopups() {
         if (small.matches) return;
         document.querySelectorAll('[data-popover][data-mobile-layer]').forEach(function (popover) {
+            if (popover.closest('dialog')) return;
             var host = popover.closest('.combobox, .select, .multi-select');
             if (host && typeof host.close === 'function') host.close();
             if (popover.matches(':popover-open')) popover.hidePopover();
