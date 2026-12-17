@@ -121,6 +121,31 @@ test('programmatic changes without user input do not create a draft', () => {
     assert.equal(JSON.parse(app.storage.get('ui.workspace.operator.forms'))['/vehicles/1#main'].values[0].value, 'Elf 2');
 });
 
+test('form replaced by htmx on the same page keeps its draft without a recovery banner', () => {
+    const price = input('price', '');
+    const original = form('/sales', [price]);
+    price.form = original;
+    const forms = [original];
+    const app = load({forms});
+    price.value = '100';
+    app.listeners.change({target: price, isTrusted: true});
+
+    const swappedPrice = input('price', '100');
+    const swapped = form('/sales', [swappedPrice]);
+    swappedPrice.form = swapped;
+    forms[0] = swapped;
+    app.listeners['htmx:afterSettle']();
+    assert.equal(swapped.banner, undefined);
+
+    swappedPrice.value = '200';
+    app.listeners.change({target: swappedPrice, isTrusted: false});
+    assert.equal(JSON.parse(app.storage.get('ui.workspace.operator.forms'))['/sales#main'].values[0].value, '200');
+
+    swappedPrice.value = '';
+    app.listeners.change({target: swappedPrice, isTrusted: false});
+    assert.equal(JSON.parse(app.storage.get('ui.workspace.operator.forms'))['/sales#main'], undefined);
+});
+
 test('public pages do not initialize storage or listeners', () => {
     assert.deepEqual(Object.keys(load({user: null}).listeners), []);
 });

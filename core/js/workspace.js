@@ -4,6 +4,7 @@
     var prefix = 'ui.workspace.' + encodeURIComponent(identity.content) + '.';
     var lifetime = 2 * 60 * 60 * 1000;
     var forms = new WeakMap();
+    var live = new Map();
     var restoring = false;
     var timer;
     var notice;
@@ -101,7 +102,13 @@
     function prepareForms() {
         document.querySelectorAll('main form').forEach(function (form) {
             if (!eligible(form) || forms.has(form)) return;
+            if (live.has(key(form))) {
+                forms.set(form, {initial: live.get(key(form)), touched: true});
+                save(form, false);
+                return;
+            }
             forms.set(form, {initial: JSON.stringify(fields(form)), touched: false});
+            live.set(key(form), forms.get(form).initial);
             if (returned === key(form)) {
                 discard(form);
                 return;
@@ -180,7 +187,7 @@
             } else returned = pending.key;
         }
     }
-    function setup(fromHistory) { currentPage = location.pathname + location.search; prepareForms(); returned = null; requestAnimationFrame(rebase); if (fromHistory) restorePage(); }
+    function setup(fromHistory) { currentPage = location.pathname + location.search; live = new Map(); prepareForms(); returned = null; requestAnimationFrame(rebase); if (fromHistory) restorePage(); }
     function touch(event) {
         var state = event.isTrusted && event.target.form && forms.get(event.target.form);
         if (state) state.touched = true;
@@ -188,7 +195,7 @@
     function rebase() {
         document.querySelectorAll('main form').forEach(function (form) {
             var state = forms.get(form);
-            if (state && !state.touched) state.initial = JSON.stringify(fields(form));
+            if (state && !state.touched) { state.initial = JSON.stringify(fields(form)); live.set(key(form), state.initial); }
         });
     }
     document.addEventListener('input', function (event) {
