@@ -76,6 +76,10 @@
             @apply relative min-w-11;
         }
 
+        .list-toolbar .page-actions > .btn[data-mobile-icon]:not([form]) {
+            @apply size-11 shrink-0 p-0;
+        }
+
         .btn[data-mobile-icon] > .badge {
             @apply absolute -end-1 -top-1;
         }
