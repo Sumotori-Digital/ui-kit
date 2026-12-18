@@ -158,6 +158,7 @@ test('section selector keeps the selected tab and activates the original buttons
     const {handlers} = runMobile([], [], [list]);
     const select = list.previousElementSibling;
     assert.equal(select.getAttribute('aria-label'), 'Раздел');
+    assert.equal(select.getAttribute('data-navigation-ignore-dirty'), '');
     assert.equal(select.selectedIndex, 1);
     assert.equal(select.options[1].textContent, 'Документы 3');
     handlers['htmx:afterSettle']();

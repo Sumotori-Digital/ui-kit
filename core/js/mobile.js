@@ -93,6 +93,7 @@
         var select = document.createElement('select');
         select.className = 'select section-select';
         select.setAttribute('aria-label', label);
+        select.setAttribute('data-navigation-ignore-dirty', '');
         buttons.forEach(function (button) {
             var option = document.createElement('option');
             option.value = button.id;

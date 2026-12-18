@@ -198,7 +198,7 @@
     document.addEventListener("input", function (event) {
         var form = event.target.form;
         if (!form || form.method !== "post" || form.closest("dialog")) return;
-        if (form.matches("[data-save-url], [data-navigation-ignore-dirty]")) return;
+        if (form.matches("[data-save-url]") || event.target.closest("[data-navigation-ignore-dirty]")) return;
         dirty = true;
     });
     document.addEventListener("submit", function (event) {

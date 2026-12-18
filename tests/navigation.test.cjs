@@ -40,7 +40,10 @@ function navigation({confirmed = true} = {}) {
         listeners.click({target: {closest() { return link; }}, button: 0, preventDefault() { prevented = true; }, stopImmediatePropagation() {}});
         return prevented;
     }
-    function type() { listeners.input({target: {form: {method: 'post', closest() { return null; }, matches() { return false; }}}}); }
+    function type(ignored = false) {
+        const form = {method: 'post', closest() { return null; }, matches() { return false; }};
+        listeners.input({target: {form, closest(selector) { return ignored && selector === '[data-navigation-ignore-dirty]' ? {} : null; }}});
+    }
     function back(path) {
         location.href = 'https://app.test' + path;
         windowListeners.popstate({state: {}});
@@ -101,4 +104,12 @@ test('marked pending decision protects leaving without typed input', () => {
     app.click('/vehicles');
     assert.equal(app.questions.length, 1);
     assert.equal(app.requests.length, 0);
+});
+
+test('input from a control marked as navigation keeps the form clean', () => {
+    const app = navigation({confirmed: false});
+    app.type(true);
+    assert.equal(app.unload(), false);
+    app.type();
+    assert.equal(app.unload(), true);
 });
