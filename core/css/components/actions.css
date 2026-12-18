@@ -32,3 +32,81 @@
         @apply text-destructive hover:bg-destructive/10 hover:text-destructive;
     }
 }
+
+@layer components {
+    .mobile-sheet:not([popover]) {
+        @apply contents;
+    }
+
+    .mobile-sheet > .sheet-delete,
+    .mobile-sheet > header,
+    .sheet-trigger {
+        @apply hidden;
+    }
+
+    @media (max-width: 47.99rem) {
+        .sheet-trigger:has(+ .mobile-sheet[popover]) {
+            @apply flex;
+        }
+
+        .mobile-sheet[popover] {
+            @apply fixed inset-x-0 top-auto bottom-0 m-0 w-full max-w-none overflow-y-auto overscroll-contain rounded-t-2xl border-0 bg-card p-4 text-sm text-foreground shadow-xl;
+            max-height: calc(var(--ui-viewport-height, 100dvh) - 2rem);
+            padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+        }
+
+        .mobile-sheet[popover]:popover-open {
+            @apply grid gap-2;
+        }
+
+        .mobile-sheet[popover]::backdrop {
+            @apply bg-black/35;
+        }
+
+        .mobile-sheet[popover] > header {
+            @apply mb-1 flex items-center justify-between border-b pb-2 text-base font-semibold;
+        }
+
+        .mobile-sheet[popover] > :is(.btn, form > .btn, .action-menu > summary) {
+            @apply h-auto min-h-12 w-full justify-start gap-3 rounded-lg border-transparent bg-muted/50 px-3 text-start whitespace-normal text-foreground shadow-none;
+        }
+
+        .mobile-sheet[popover]:has(> .sheet-delete) > .action-menu {
+            @apply hidden;
+        }
+
+        .mobile-sheet[popover] > .btn.sheet-delete {
+            @apply flex text-destructive;
+        }
+
+        html:has(.mobile-sheet:popover-open) {
+            @apply overflow-hidden;
+        }
+    }
+}
+
+@layer components {
+    @media (max-width: 47.99rem) {
+        .page-actions > .sheet-trigger {
+            @apply w-full;
+        }
+
+        .page-actions:has(> .mobile-sheet):not(:has(> .mobile-sheet :is(a, button, summary):not([data-sheet-close]))) {
+            @apply hidden;
+        }
+
+        .mobile-sheet[popover] .action-menu-content {
+            @apply static w-full max-w-none shadow-none ring-0;
+        }
+
+        .mobile-sheet[popover] .action-group,
+        .mobile-sheet[popover] .action-group-primary,
+        .mobile-sheet[popover] .action-group-secondary {
+            @apply contents;
+        }
+
+        .mobile-sheet[popover] .action-group .btn {
+            @apply min-h-11 w-full justify-start;
+        }
+    }
+}

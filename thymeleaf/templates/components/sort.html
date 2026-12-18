@@ -38,14 +38,16 @@
             >
                 <th:block th:each="option : ${options}">
                     <option
+                        th:aria-label="${option.value + ', по возрастанию'}"
                         th:value="${option.key + ':asc'}"
                         th:selected="${sort.is(option.key) and !sort.desc}"
-                        th:text="${option.value + ', по возрастанию'}"
+                        th:text="${option.value + (compact == true ? ' ↑' : ', по возрастанию')}"
                     ></option>
                     <option
+                        th:aria-label="${option.value + ', по убыванию'}"
                         th:value="${option.key + ':desc'}"
                         th:selected="${sort.is(option.key) and sort.desc}"
-                        th:text="${option.value + ', по убыванию'}"
+                        th:text="${option.value + (compact == true ? ' ↓' : ', по убыванию')}"
                     ></option>
                 </th:block>
             </select>

@@ -53,3 +53,27 @@
         @apply text-destructive;
     }
 }
+
+@layer components {
+    .stat-summary {
+        @apply grid gap-4 sm:grid-cols-2 xl:grid-cols-4;
+    }
+
+    @media (max-width: 47.99rem) {
+        .stat-summary {
+            @apply flex flex-col gap-0 divide-y overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10;
+        }
+
+        .stat-summary > .stat {
+            @apply flex-row flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-none px-4 py-3 shadow-none ring-0;
+        }
+
+        .stat-summary > .stat > dd {
+            @apply min-w-0 text-lg break-words;
+        }
+
+        .stat-summary > .stat > p {
+            @apply w-full;
+        }
+    }
+}

@@ -4,7 +4,9 @@
     var layered = typeof document.createElement('div').showPopover === 'function';
     var sequence = 0;
     var pending = false;
+    var bar = document.querySelector('.mobile-bar');
     var footers = new Set();
+    var observedTabs = new WeakSet();
     var footerObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null;
     if (layered) root.classList.add('ui-mobile-layer');
 
@@ -14,7 +16,7 @@
             if (!headers) return;
             var labels = Array.from(headers.cells).map(function (cell, index) {
                 if (!cell.id) cell.id = 'mobile-column-' + (++sequence) + '-' + index;
-                return {label: cell.textContent.trim(), id: cell.id, priority: cell.hasAttribute('data-mobile-priority')};
+                return {label: cell.dataset.mobileLabel || cell.textContent.trim(), id: cell.id, priority: cell.hasAttribute('data-mobile-priority')};
             });
             Array.from(table.tBodies).concat(table.tFoot ? [table.tFoot] : []).forEach(function (body) {
                 Array.from(body.rows).forEach(function (row) {
@@ -84,21 +86,73 @@
         });
     }
 
+    function sectionSelect(list, label) {
+        if (list.previousElementSibling?.classList.contains('section-select')) return;
+        var buttons = Array.from(list.querySelectorAll(':scope > button[role="tab"]'));
+        if (!buttons.length) return;
+        var select = document.createElement('select');
+        select.className = 'select section-select';
+        select.setAttribute('aria-label', label);
+        buttons.forEach(function (button) {
+            var option = document.createElement('option');
+            option.value = button.id;
+            select.appendChild(option);
+        });
+        function sync() {
+            buttons.forEach(function (button, index) {
+                var error = button.querySelector('[data-error]:not(.hidden)');
+                var text = button.textContent.trim().replace(/\s+/g, ' ');
+                select.options[index].textContent = text + (error ? ' ⚠' : '');
+                select.options[index].disabled = button.disabled || button.getAttribute('aria-disabled') === 'true';
+                if (button.getAttribute('aria-selected') === 'true') select.selectedIndex = index;
+            });
+        }
+        select.addEventListener('change', function () {
+            buttons[select.selectedIndex].click();
+        });
+        sync();
+        list.before(select);
+        new MutationObserver(sync).observe(list, {
+            subtree: true, childList: true, characterData: true,
+            attributeFilter: ['aria-selected', 'aria-disabled', 'disabled', 'class']
+        });
+    }
+
+    function alignTab(list) {
+        if (!small.matches || !list.clientWidth) return;
+        var active = list.querySelector('[aria-selected="true"], [aria-current="page"]');
+        if (!active) return;
+        var key = (active.id || active.textContent.trim()) + ':' + list.clientWidth;
+        if (list.dataset.mobileAligned === key) return;
+        var start = active.getBoundingClientRect().left - list.getBoundingClientRect().left + list.scrollLeft;
+        var visible = start >= list.scrollLeft && start + active.offsetWidth <= list.scrollLeft + list.clientWidth;
+        if (!visible) list.scrollLeft = Math.max(0, start - (list.clientWidth - active.offsetWidth) / 2);
+        list.dataset.mobileAligned = key;
+    }
+
     function tabs() {
         if (!small.matches) return;
         document.querySelectorAll('.tabs > [role="tablist"]').forEach(function (list) {
-            var active = list.querySelector('[aria-selected="true"], [aria-current="page"]');
-            if (!active) return;
-            var key = active.id || active.textContent.trim();
-            if (list.dataset.mobileAligned === key) return;
-            var start = active.getBoundingClientRect().left - list.getBoundingClientRect().left + list.scrollLeft;
-            var visible = start >= list.scrollLeft && start + active.offsetWidth <= list.scrollLeft + list.clientWidth;
-            if (!visible) list.scrollLeft = Math.max(0, start - (list.clientWidth - active.offsetWidth) / 2);
-            list.dataset.mobileAligned = key;
+            var label = list.parentElement.dataset.mobileSections;
+            if (label) {
+                sectionSelect(list, label);
+                return;
+            }
+            if (typeof ResizeObserver === 'function' && !observedTabs.has(list)) {
+                observedTabs.add(list);
+                new ResizeObserver(function () { alignTab(list); }).observe(list);
+            }
+            alignTab(list);
         });
     }
 
     function viewport() {
+        if (bar && bar.dataset.layout !== 'brand' && small.matches) {
+            var offset = Math.max(0, window.scrollY);
+            var pinned = offset >= bar.offsetHeight;
+            bar.toggleAttribute('data-pinned', pinned);
+            if (!pinned) bar.style.setProperty('--bar-offset', -offset + 'px');
+        }
         var view = window.visualViewport;
         var height = view ? view.height : innerHeight;
         var top = view ? view.offsetTop : 0;
@@ -187,7 +241,43 @@
         pending = true;
         requestAnimationFrame(layout);
     }
+    function sheets() {
+        if (!layered) return;
+        document.querySelectorAll('.mobile-sheet').forEach(function (sheet) {
+            sheet.toggleAttribute('popover', small.matches);
+        });
+    }
+
+    document.addEventListener('click', function (event) {
+        var control = event.target.closest('[data-sheet-close], .mobile-sheet a, .mobile-sheet button');
+        var sheet = control && control.closest('.mobile-sheet[popover]');
+        if (sheet && sheet.matches(':popover-open')) sheet.hidePopover();
+    });
+
+    function previews() {
+        document.querySelectorAll('form > .form-preview:not([data-ready])').forEach(function (preview) {
+            var form = preview.parentElement;
+            function reveal() {
+                preview.hidden = true;
+            }
+            preview.querySelector('button').addEventListener('click', function () {
+                reveal();
+                var fields = form.querySelector('fieldset');
+                if (fields) {
+                    fields.tabIndex = -1;
+                    fields.focus({preventScroll: true});
+                }
+            });
+            form.addEventListener('input', reveal);
+            form.addEventListener('invalid', reveal, true);
+            if (location.hash && form.contains(document.getElementById(location.hash.slice(1)))) reveal();
+            preview.dataset.ready = '';
+        });
+    }
+
     function setup() {
+        sheets();
+        previews();
         if (footerObserver) {
             footers.forEach(function (footer) {
                 if (!footer.isConnected) { footerObserver.unobserve(footer); footers.delete(footer); }

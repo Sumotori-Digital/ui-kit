@@ -20,3 +20,31 @@
         @apply grid items-end gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto];
     }
 }
+
+@layer components {
+    .period-toolbar-main > .mobile-sheet:not([popover]) > button {
+        @apply hidden;
+    }
+
+    @media (max-width: 47.99rem) {
+        .period-toolbar:has(.mobile-sheet[popover]) {
+            @apply gap-2 pb-3;
+        }
+
+        .period-toolbar-main > .sheet-trigger {
+            @apply h-auto min-h-11 w-full justify-start whitespace-normal;
+        }
+
+        .period-toolbar-main > .sheet-trigger > svg:last-child {
+            @apply ms-auto;
+        }
+
+        .period-toolbar-main:has(.mobile-sheet[popover]) .period-toolbar-end {
+            @apply hidden;
+        }
+
+        .mobile-sheet[popover] .period-presets > .button-group {
+            @apply grid-cols-2;
+        }
+    }
+}

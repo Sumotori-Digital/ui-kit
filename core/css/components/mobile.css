@@ -76,7 +76,7 @@
         }
 
         .page-header h1 {
-            @apply text-xl leading-tight;
+            @apply text-[1.375rem] leading-tight;
         }
 
         .page-header > :first-child:has(> .page-back) {
@@ -113,7 +113,7 @@
         }
 
         .tabs > [role='tablist'] > [role='tab'] {
-            @apply min-h-11 shrink-0 whitespace-nowrap;
+            @apply min-h-11 flex-none whitespace-nowrap;
         }
 
         .form-actions {
@@ -124,8 +124,8 @@
             @apply m-0 w-full text-xs;
         }
 
-        .form-actions > .btn[type='submit'] {
-            @apply min-w-32 flex-1 whitespace-normal;
+        .form-actions > .btn:is([type='submit'], [hx-post]:not([data-variant])) {
+            @apply h-auto min-h-12 min-w-0 flex-1 whitespace-normal;
         }
 
         html[data-keyboard-open] .form-actions {
@@ -241,12 +241,77 @@
             @apply col-span-2;
         }
 
+        .table[data-mobile-layout='comparison'][data-mobile-ready] > tbody > tr {
+            @apply gap-x-3 gap-y-3;
+        }
+
+        .table[data-mobile-layout='comparison'][data-mobile-ready] > tbody > tr > td {
+            @apply text-start;
+            padding-inline: 0;
+        }
+
+        .table[data-mobile-layout='comparison'][data-mobile-ready] > tbody > tr > td:is([data-mobile-status],[data-mobile-wide]) {
+            @apply col-span-full flex-row flex-wrap items-center justify-between;
+        }
+
+        .table[data-mobile-layout='comparison'][data-mobile-ready] > tbody > tr > td[data-mobile-wide] {
+            @apply rounded-md bg-muted/60 px-2 py-1.5;
+        }
+
         .table[data-mobile='periods'][data-mobile-ready] [data-mobile-hidden] {
             display: none;
         }
 
         .table-navigation {
             @apply flex flex-wrap;
+        }
+    }
+
+    @media (max-width: 47.99rem) {
+        :root {
+            --mobile-gutter: 1rem;
+            --mobile-control: 2.75rem;
+        }
+
+        .page-actions:empty {
+            @apply hidden;
+        }
+
+        .page-header .btn.page-back {
+            @apply rounded-full border-transparent bg-muted;
+        }
+
+        .form .card:not([data-size]):not([data-variant]) {
+            @apply gap-4 py-4;
+        }
+
+        .form .card:not([data-size]):not([data-variant]) > :is(header,section,footer):not(:has(> .table-container)),
+        .form .card-collapse {
+            padding-inline: var(--mobile-gutter);
+        }
+
+        .form-actions {
+            @apply w-full rounded-xl;
+        }
+
+        .form-actions[data-stuck] {
+            @apply bg-card shadow-sm;
+        }
+
+        .form-actions > :is(span,p):not(.btn) {
+            @apply order-first;
+        }
+
+        .form-actions > :is(span,p):empty {
+            @apply hidden;
+        }
+
+        .form :is(input,textarea,select) {
+            scroll-margin-block: 5rem 8rem;
+        }
+
+        .date-picker > .input-group {
+            min-height: var(--mobile-control);
         }
     }
 }

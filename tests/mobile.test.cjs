@@ -16,6 +16,7 @@ function element(text = '') {
         addEventListener(key, handler) { this.listeners[key] = handler; },
         showPopover() {},
         matches() { return false; }};
+    if (text === 'select') el.options = el.children;
     return el;
 }
 
@@ -29,22 +30,26 @@ function table(labels, values) {
     return t;
 }
 
-function runMobile(records, periods) {
+function runMobile(records, periods, tabs = [], bar = null, sheets = [], previews = []) {
     const handlers = {};
     const root = element();
     const document = {documentElement: root, activeElement: null, createElement: element,
         addEventListener(name, fn) { handlers[name] = fn; },
+        querySelector(selector) { return selector === '.mobile-bar' ? bar : null; },
         querySelectorAll(selector) {
+            if (selector.includes('.form-preview')) return previews.filter(p => !('ready' in p.dataset));
+            if (selector === '.mobile-sheet') return sheets;
             if (selector.includes('data-mobile="records"')) return records.filter(t => !('mobileReady' in t.dataset));
             if (selector.includes('data-mobile="periods"')) return periods.filter(t => !('mobileReady' in t.dataset));
+            if (selector === '.tabs > [role="tablist"]') return tabs;
             return [];
         }};
-    const window = {matchMedia: () => ({matches: true, addEventListener() {}}), addEventListener() {}};
+    const window = {scrollY: 0, matchMedia: () => ({matches: true, addEventListener() {}}), addEventListener() {}};
     vm.runInNewContext(fs.readFileSync(require.resolve('../core/js/mobile.js'), 'utf8'), {
-        document, window, innerHeight: 844, innerWidth: 390, requestAnimationFrame: fn => fn(),
+        document, window, location: {hash: ''}, innerHeight: 844, innerWidth: 390, requestAnimationFrame: fn => fn(),
         MutationObserver: class {observe() {}}
     });
-    return {handlers, root};
+    return {handlers, root, window};
 }
 
 test('mobile records keep cell content and associate values with table headers', () => {
@@ -119,4 +124,123 @@ test('action menu near the left edge is positioned inside the viewport', () => {
     assert.equal(content.style.left, '8px');
     assert.equal(content.style.position, 'fixed');
     assert.equal(content.style.top, '152px');
+});
+
+test('mobile labels distinguish identical headings and retain header associations', () => {
+    const t = table(['Статья', 'Факт', 'Факт'], ['Итого', '100', '150']);
+    const headers = t.tHead.rows[0].cells;
+    headers[1].dataset.mobileLabel = 'Расходы · факт';
+    headers[2].dataset.mobileLabel = 'Выручка · факт';
+    runMobile([t], []);
+    const cells = t.tBodies[0].rows[0].cells;
+    assert.equal(cells[1].dataset.label, 'Расходы · факт');
+    assert.equal(cells[2].dataset.label, 'Выручка · факт');
+    assert.equal(cells[2].attributes.headers, headers[2].id);
+    assert.equal(headers[2].textContent, 'Факт');
+});
+
+test('section selector keeps the selected tab and activates the original buttons after swaps', () => {
+    const list = element();
+    list.parentElement = {dataset: {mobileSections: 'Раздел'}};
+    const buttons = ['Основное', 'Документы  3'].map(element);
+    buttons.forEach((button, index) => {
+        button.id = 'tab-' + index;
+        button.querySelector = () => null;
+        button.setAttribute('aria-selected', String(index === 1));
+    });
+    let clicks = 0;
+    buttons[0].click = () => clicks++;
+    list.querySelectorAll = () => buttons;
+    list.before = select => {
+        select.classList.contains = name => select.className.split(' ').includes(name);
+        list.previousElementSibling = select;
+    };
+    const {handlers} = runMobile([], [], [list]);
+    const select = list.previousElementSibling;
+    assert.equal(select.getAttribute('aria-label'), 'Раздел');
+    assert.equal(select.selectedIndex, 1);
+    assert.equal(select.options[1].textContent, 'Документы 3');
+    handlers['htmx:afterSettle']();
+    assert.equal(list.previousElementSibling, select);
+    select.selectedIndex = 0;
+    select.listeners.change();
+    assert.equal(clicks, 1);
+});
+
+test('mobile bar follows the heading until it clears the viewport', () => {
+    const bar = element();
+    bar.offsetHeight = 56;
+    const {window, handlers} = runMobile([], [], [], bar);
+    assert.equal(bar.hasAttribute('data-pinned'), false);
+    window.scrollY = 60;
+    handlers['page:swapped']();
+    assert.equal(bar.hasAttribute('data-pinned'), true);
+    window.scrollY = 0;
+    handlers['page:swapped']();
+    assert.equal(bar.hasAttribute('data-pinned'), false);
+});
+
+test('brand layout keeps the logo visible independently of scrolling', () => {
+    const bar = element();
+    bar.dataset.layout = 'brand';
+    bar.offsetHeight = 56;
+    const {window, handlers} = runMobile([], [], [], bar);
+    window.scrollY = 80;
+    handlers['page:swapped']();
+    assert.equal(bar.hasAttribute('data-pinned'), false);
+    assert.equal(bar.style['--bar-offset'], undefined);
+});
+
+test('mobile sheets initialize after a swap and close on action', () => {
+    const sheets = [];
+    const {handlers} = runMobile([], [], [], null, sheets);
+    const sheet = element();
+    sheets.push(sheet);
+    handlers['htmx:afterSwap']();
+    handlers['htmx:afterSettle']();
+    assert.equal(sheet.hasAttribute('popover'), true);
+    let closed = false;
+    sheet.matches = selector => selector === ':popover-open';
+    sheet.hidePopover = () => { closed = true; };
+    const button = {closest: selector => selector === '.mobile-sheet[popover]' ? sheet : null};
+    handlers.click({target: {closest: selector => selector.includes('.mobile-sheet button') ? button : null}});
+    assert.equal(closed, true);
+});
+
+test('previews reveal the existing fields for editing, restored drafts and validation', () => {
+    for (const event of ['click', 'input', 'invalid']) {
+        const form = element();
+        const button = element();
+        const preview = element();
+        preview.parentElement = form;
+        preview.querySelector = () => button;
+        form.querySelector = () => null;
+        const {handlers} = runMobile([], [], [], null, [], [preview]);
+        assert.equal(preview.dataset.ready, '');
+        const listener = button.listeners.click;
+        handlers['htmx:afterSettle']();
+        assert.equal(button.listeners.click, listener);
+        assert.ok(!preview.hidden);
+        (event === 'click' ? button : form).listeners[event]();
+        assert.equal(preview.hidden, true);
+    }
+});
+
+test('tabs realign when the list narrows and preserve manual scrolling at the same width', () => {
+    const list = element();
+    const active = element('Сводка');
+    list.parentElement = element();
+    list.clientWidth = 390;
+    list.scrollLeft = 0;
+    list.querySelector = () => active;
+    list.getBoundingClientRect = () => ({left: 16});
+    active.getBoundingClientRect = () => ({left: 19 - list.scrollLeft});
+    active.offsetWidth = 72;
+    const {handlers} = runMobile([], [], [list]);
+    list.scrollLeft = 22;
+    handlers['htmx:afterSettle']();
+    assert.equal(list.scrollLeft, 22);
+    list.clientWidth = 288;
+    handlers['htmx:afterSettle']();
+    assert.equal(list.scrollLeft, 0);
 });

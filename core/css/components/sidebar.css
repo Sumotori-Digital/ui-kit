@@ -203,3 +203,76 @@
         }
     }
 }
+
+@layer components {
+    @media (max-width: 47.99rem) {
+        .mobile-bar {
+            @apply sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-background px-2;
+        }
+
+        .mobile-brand {
+            @apply flex;
+        }
+
+        .mobile-bar:not([data-layout="brand"]):has(+ main .page-header) {
+            @apply -mb-14;
+        }
+
+        .mobile-bar:not([data-layout="brand"]):has(+ main .page-header):not([data-pinned]) {
+            @apply pointer-events-none border-transparent bg-transparent;
+            transform: translateY(var(--bar-offset, 0px));
+        }
+
+        .mobile-bar:not([data-layout="brand"]):has(+ main .page-header):not([data-pinned]) > .mobile-brand {
+            @apply hidden;
+        }
+
+        .mobile-bar > button {
+            @apply pointer-events-auto size-11;
+        }
+
+        .mobile-bar:not([data-layout="brand"]):has(+ main .page-header .page-back) {
+            @apply flex-row-reverse justify-between;
+        }
+
+        .mobile-bar:not([data-layout="brand"]) + main .page-header > :first-child:not(:has(> .page-back)) {
+            @apply flex min-h-11 flex-col justify-center ps-11;
+        }
+
+        .mobile-bar + main .page-header > :first-child:has(> .page-back) {
+            @apply w-full;
+        }
+
+        .mobile-bar + main .page-header .page-title:has(h1) {
+            @apply min-h-11 items-center;
+        }
+
+        .mobile-bar:not([data-layout="brand"]) + main .page-header:has(.page-back) .page-title {
+            @apply pe-10;
+        }
+
+        .mobile-bar + main .page-header .page-back {
+            @apply self-start;
+        }
+
+        .mobile-bar + main .list-toolbar[data-mobile='search']:has(.search-field) {
+            @apply pt-1.5;
+        }
+
+        .mobile-bar + main .list-toolbar[data-mobile='search'] .page-header h1 {
+            @apply text-xl;
+        }
+
+        .mobile-bar + main .page-header:not(.list-toolbar .page-header) {
+            @apply -mt-2.5 mb-3;
+        }
+    }
+}
+
+@layer components {
+    @media (min-width: 48rem) {
+        .mobile-bar {
+            @apply hidden;
+        }
+    }
+}

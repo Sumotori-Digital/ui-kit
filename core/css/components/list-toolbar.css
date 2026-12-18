@@ -11,3 +11,229 @@
         @apply -mt-px h-px;
     }
 }
+
+@layer components {
+    .result-order {
+        @apply hidden;
+    }
+
+    .result-options {
+        @apply contents;
+    }
+
+    .btn[data-mobile-icon="only"] > svg {
+        @apply hidden;
+    }
+
+    @media (max-width: 47.99rem) {
+        .list-toolbar {
+            @apply pb-2;
+        }
+
+        .list-toolbar .page-header {
+            @apply mb-2;
+        }
+
+        .list-toolbar .search-field {
+            @apply rounded-lg bg-card shadow-none;
+            min-height: var(--mobile-control);
+        }
+
+        .list-toolbar[data-mobile='search']:has(.search-field) {
+            @apply grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-0 gap-y-2 pt-3;
+        }
+
+        .list-toolbar[data-mobile='search']:has(.search-field) :is(.page-header,.page-actions) {
+            @apply contents;
+        }
+
+        .list-toolbar[data-mobile='search']:has(.search-field) .page-header > :first-child {
+            @apply col-start-1 row-start-1 pe-2;
+        }
+
+        .list-toolbar[data-mobile='search']:has(.search-field) .page-actions > .search-field {
+            @apply col-span-full row-start-2;
+            max-width: calc(100% - 3.25rem);
+        }
+
+        .list-toolbar[data-mobile='search']:has(.search-field) .page-actions > .btn {
+            @apply col-start-3 row-start-1 justify-self-end;
+        }
+
+        .list-toolbar[data-mobile='search']:has(.search-field) .page-actions:has(> .btn:not([data-mobile-icon])) > .btn[data-mobile-icon] {
+            @apply col-start-2 me-2;
+        }
+
+        .list-toolbar[data-mobile='search']:has(.search-field) .page-actions > .dropdown-menu {
+            @apply col-start-2 row-start-1 me-2;
+        }
+
+        .list-toolbar[data-mobile='search']:has(.search-field) .page-actions > .btn[form] {
+            @apply col-span-full row-start-3 w-full;
+        }
+
+        .btn[data-mobile-icon] {
+            @apply relative min-w-11;
+        }
+
+        .btn[data-mobile-icon] > .badge {
+            @apply absolute -end-1 -top-1;
+        }
+
+        .btn[data-mobile-icon] > svg:first-child {
+            @apply block;
+        }
+
+        .btn[data-mobile-icon] > svg:last-child {
+            @apply hidden;
+        }
+
+        .btn[data-mobile-icon] > span:first-of-type {
+            @apply sr-only;
+        }
+
+        .list-toolbar[data-mobile='search']:has(.search-field) .card[data-variant='toolbar'] {
+            @apply contents;
+        }
+
+        .list-toolbar[data-mobile='search']:has(.search-field) .card[data-variant='toolbar'] > header[role='button'] {
+            @apply relative col-start-3 row-start-2 flex size-11 items-center justify-center justify-self-end rounded-lg border bg-card p-0;
+        }
+
+        .list-toolbar[data-mobile='search']:has(.search-field) .card[data-variant='toolbar'] > header h2 > .filter-label {
+            @apply sr-only;
+        }
+
+        .list-toolbar[data-mobile='search']:has(.search-field) .card[data-variant='toolbar'] > header .badge {
+            @apply absolute -end-1 -top-1;
+        }
+
+        .list-toolbar[data-mobile='search']:has(.search-field) .card[data-variant='toolbar'] > header .card-action {
+            @apply hidden;
+        }
+
+        .list-toolbar[data-mobile='search']:has(.search-field) .card[data-variant='toolbar'] > header[aria-expanded='true'] {
+            @apply border-primary bg-primary/10;
+        }
+
+        .list-toolbar[data-mobile='search']:has(.search-field) .card[data-variant='toolbar'] > :is(section,footer) {
+            @apply col-span-full;
+        }
+
+        .card[data-mobile='results'] {
+            @apply gap-0 rounded-xl pt-0;
+        }
+
+        .card[data-mobile='results'] > header[data-layout='wrap'] {
+            @apply block px-0;
+        }
+
+        .card[data-mobile='results'] > header > h2,
+        .result-order .sort-select > label {
+            @apply sr-only;
+        }
+
+        .card[data-mobile='results'] > header > .card-action {
+            @apply block w-full min-w-0;
+        }
+
+        .card[data-mobile='results'] nav .button-group {
+            @apply flex w-max gap-1 px-3 pt-2;
+        }
+
+        .card[data-mobile='results'] nav .button-group > .btn {
+            @apply m-0 rounded-lg border-transparent bg-transparent text-muted-foreground shadow-none;
+        }
+
+        .card[data-mobile='results'] nav .button-group > .btn[aria-current] {
+            @apply bg-primary/10 text-primary;
+        }
+
+        .result-options {
+            @apply hidden;
+        }
+
+        .result-options[data-expanded='true'] {
+            @apply flex flex-wrap items-center gap-2 px-4 pt-2;
+        }
+
+        .result-order {
+            @apply flex flex-row-reverse items-center justify-between gap-1 border-b px-2 py-1;
+        }
+
+        .result-order .sort-select {
+            @apply min-w-0;
+        }
+
+        .result-order .sort-select > .select {
+            @apply max-w-full border-transparent bg-transparent text-sm font-medium shadow-none;
+        }
+
+        .result-order .btn[aria-expanded='true'] svg,
+        .record-details[open] > summary svg {
+            @apply rotate-180;
+        }
+    }
+
+    @media (max-width: 23.99rem) {
+        .list-toolbar[data-mobile='search'] .page-actions > .btn:has(.create-label) {
+            @apply size-11 p-0;
+        }
+
+        .list-toolbar[data-mobile='search'] .create-label {
+            @apply sr-only;
+        }
+    }
+}
+
+@layer components {
+    @media (max-width: 26.99rem) {
+        .mobile-bar + main .list-toolbar .page-actions:has([data-mobile-icon]) > .btn:has(.create-label) {
+            @apply size-11 p-0;
+        }
+
+        .mobile-bar + main .list-toolbar .page-actions:has([data-mobile-icon]) .create-label {
+            @apply sr-only;
+        }
+    }
+}
+
+@layer components {
+    @media (max-width: 47.99rem) {
+        .card[data-mobile='results'][data-layout='simple'] {
+            @apply mt-0 overflow-visible bg-transparent shadow-none ring-0;
+        }
+
+        .card[data-layout='simple'] .sheet-trigger {
+            @apply h-auto min-h-11 max-w-full flex-wrap gap-2 px-0 text-base font-semibold;
+        }
+
+        .card[data-layout='simple'] .sheet-trigger > span:not(:first-child) {
+            @apply text-sm font-normal text-muted-foreground;
+        }
+
+        .card[data-layout='simple'] .mobile-sheet[popover] nav .button-group {
+            @apply grid w-full grid-cols-2 gap-2 p-0;
+        }
+
+        .card[data-layout='simple'] .mobile-sheet[popover] nav .button-group > .btn {
+            @apply h-auto min-h-11 justify-start rounded-lg px-3 text-start whitespace-normal text-foreground;
+        }
+
+        .card[data-layout='simple'] .mobile-sheet[popover] nav .button-group > .btn[aria-current] {
+            @apply bg-primary/10 text-primary;
+        }
+
+        .card[data-layout='simple'] .result-options {
+            @apply flex flex-wrap items-center justify-between gap-2 border-t pt-3;
+        }
+
+        .card[data-layout='simple'] .sort-select {
+            @apply row-start-3 flex-wrap justify-between border-t py-3;
+        }
+
+        .card[data-layout='simple'] .sort-select > select {
+            @apply min-h-11 flex-1;
+        }
+    }
+}

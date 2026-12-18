@@ -46,3 +46,19 @@
         @apply text-sm;
     }
 }
+
+@layer components {
+    .tabs > .section-select {
+        @apply hidden;
+    }
+
+    @media (max-width: 47.99rem) {
+        .tabs > .section-select {
+            @apply block min-h-11 w-full min-w-0 bg-card text-base font-medium;
+        }
+
+        .tabs > .section-select + [role='tablist'] {
+            @apply hidden;
+        }
+    }
+}

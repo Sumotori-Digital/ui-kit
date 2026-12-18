@@ -24,5 +24,25 @@
 <div th:fragment="sidebarResize" id="sidebar-resize-handle" class="sidebar-resize-handle" role="separator" tabindex="0"
      aria-label="Ширина бокового меню" aria-orientation="vertical" aria-valuemin="208" aria-valuemax="480"
      aria-valuenow="256"></div>
+<header th:fragment="sheetHeader(title)">
+    <h2 th:text="${title}"></h2>
+    <button type="button" class="btn" data-size="icon" data-variant="ghost" aria-label="Закрыть" data-sheet-close>
+        <svg th:replace="~{components/icon :: x}"></svg>
+    </button>
+</header>
+<div th:fragment="mobileDisclosure(id, title, content)" class="mobile-disclosure" x-data="{ expanded: false }">
+    <button type="button" class="btn" data-variant="ghost" th:aria-controls="${id}" :aria-expanded="expanded" @click="expanded = !expanded">
+        <span th:text="${title}"></span>
+        <svg th:replace="~{components/icon :: chevron-down}"></svg>
+    </button>
+    <div th:id="${id}" :data-expanded="expanded" th:insert="${content}"></div>
+</div>
+<div th:fragment="formPreview(value, editable)" class="form-preview">
+    <p th:if="${!#strings.isEmpty(value)}" th:text="${value}"></p>
+    <button type="button" class="btn" data-variant="outline" aria-expanded="false">
+        <th:block th:if="${editable}"><svg th:replace="~{components/icon :: pencil}"></svg></th:block>
+        <span th:text="${editable} ? 'Редактировать' : 'Все сведения'"></span>
+    </button>
+</div>
 </body>
 </html>

@@ -81,3 +81,111 @@
         @apply mt-0.5 min-w-0 text-sm break-words;
     }
 }
+
+@layer components {
+    @media (max-width: 47.99rem) {
+        .mobile-records[data-density='compact'] > li {
+            @apply pt-4 pb-2;
+        }
+
+        .mobile-records[data-density='compact'] .mobile-record-title {
+            @apply text-base leading-snug font-semibold text-foreground;
+        }
+
+        .mobile-records[data-density='compact'] .mobile-record-meta {
+            @apply mt-1 text-[0.8125rem];
+        }
+
+        .record-details {
+            @apply mt-0;
+        }
+
+        .record-details > summary {
+            @apply flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm text-muted-foreground;
+        }
+
+        .record-details > summary > span:nth-last-child(2) {
+            @apply ms-auto min-w-0 truncate;
+        }
+
+        .record-details > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .record-details > summary svg {
+            @apply size-4 shrink-0;
+        }
+
+        .record-details > .mobile-record-facts {
+            @apply mt-0 pb-3;
+        }
+    }
+}
+
+@layer components {
+    @media (max-width: 47.99rem) {
+        .mobile-records[data-layout='simple'] > li {
+            @apply px-0 pt-3 pb-1;
+        }
+
+        .mobile-records[data-layout='simple'] .mobile-record-title {
+            @apply text-[0.9375rem] font-medium;
+        }
+
+        .mobile-records[data-layout='simple'] .mobile-record-meta {
+            @apply mt-0.5;
+        }
+
+        .mobile-records[data-layout='simple'] .mobile-record-status {
+            @apply min-w-0 justify-start bg-transparent px-0 text-[0.8125rem];
+        }
+
+        .mobile-records[data-layout='simple'] .mobile-record-status::before {
+            @apply block;
+        }
+
+        .mobile-records[data-layout='simple'] .quick-actions > button {
+            @apply text-muted-foreground;
+        }
+    }
+}
+
+@layer components {
+    @media (max-width: 47.99rem) {
+        .card[data-layout='simple']:has(.mobile-records) {
+            @apply mt-0 gap-1 bg-transparent py-0 shadow-none ring-0;
+        }
+
+        .card[data-layout='simple']:has(.mobile-records) > :is(header, section, footer) {
+            @apply px-0;
+        }
+
+        .card[data-layout='simple']:has(.mobile-records) > header h2 .badge {
+            @apply ms-1 bg-transparent px-0 text-sm font-normal text-muted-foreground;
+        }
+
+        .mobile-records[data-layout='simple'] > li:not(:has(> .record-details)) {
+            @apply pb-3;
+        }
+
+        .mobile-records[data-layout='simple'] .mobile-record-head {
+            @apply gap-1;
+        }
+
+        .mobile-records[data-layout='simple'] > li > .record-details[open] {
+            @apply pb-3;
+        }
+
+        .mobile-records[data-layout='simple'] .record-details > summary > span:only-of-type {
+            @apply ms-0;
+        }
+
+        .mobile-records[data-layout='simple'] .mobile-subrecords {
+            @apply mt-0;
+        }
+
+        .mobile-records[data-layout='simple'] .mobile-subrecord {
+            @apply bg-card;
+        }
+    }
+}

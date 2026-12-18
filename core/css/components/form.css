@@ -12,3 +12,64 @@
         @apply bg-card/90 border-border shadow-md backdrop-blur-sm;
     }
 }
+
+@layer components {
+    @media (max-width: 47.99rem) {
+        .card:not([data-size]):has(> section > form.form) {
+            @apply gap-4 py-4;
+        }
+
+        .card:not([data-size]):has(> section > form.form) > :is(header,section) {
+            padding-inline: var(--mobile-gutter);
+        }
+
+        .form .input-group:has(> input) {
+            min-height: var(--mobile-control);
+        }
+
+        .form-actions > .btn:is([type='submit'], [hx-post]):has(> svg) {
+            @apply basis-36;
+        }
+
+        .form .field > label {
+            @apply leading-snug;
+        }
+
+        .card > header[data-mobile='redundant'] {
+            @apply sr-only;
+        }
+    }
+}
+
+@layer components {
+    .form-preview {
+        @apply hidden;
+    }
+
+    @media (max-width: 47.99rem) {
+        .form fieldset,
+        .form .field {
+            @apply min-w-0;
+        }
+
+        .form-preview[data-ready]:not([hidden]) {
+            @apply grid min-w-0 gap-3 text-sm break-words;
+        }
+
+        form:has(> .form-preview[data-ready]:not([hidden])) > :not(.form-preview, .workspace-recovery, dialog) {
+            display: none !important;
+        }
+
+        .form-actions:has(> button.btn:nth-of-type(3)) {
+            @apply grid grid-cols-2;
+        }
+
+        .form-actions:has(> button.btn:nth-of-type(3)) > .btn {
+            @apply h-auto min-h-11 w-full min-w-0 whitespace-normal;
+        }
+
+        .form-actions:has(> button.btn:nth-of-type(3)) > button:first-of-type {
+            @apply col-span-full;
+        }
+    }
+}

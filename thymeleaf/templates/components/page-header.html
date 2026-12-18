@@ -21,7 +21,17 @@
                 <th:block th:if="${metadataContent}"><div class="page-metadata" th:insert="${metadataContent}"></div></th:block>
             </div>
             <th:block th:if="${actions}">
-                <div class="page-actions" th:insert="${actions}"></div>
+                <div class="page-actions" th:unless="${mobileActions}" th:insert="${actions}"></div>
+                <div class="page-actions" th:if="${mobileActions}">
+                    <button class="btn sheet-trigger" type="button" th:popovertarget="${mobileActions}">
+                        Действия
+                        <svg th:replace="~{components/icon :: chevron-down}"></svg>
+                    </button>
+                    <div class="mobile-sheet" th:id="${mobileActions}" aria-label="Действия">
+                        <header th:replace="~{components/shell :: sheetHeader('Действия')}"></header>
+                        <th:block th:insert="${actions}"></th:block>
+                    </div>
+                </div>
             </th:block>
         </div>
     </body>

@@ -64,3 +64,40 @@
         @apply flex flex-wrap gap-1;
     }
 }
+
+@layer components {
+    .mobile-disclosure,
+    .mobile-disclosure > div {
+        @apply contents;
+    }
+
+    .mobile-disclosure > .btn {
+        @apply hidden;
+    }
+
+    @media (max-width: 47.99rem) {
+        .mobile-disclosure {
+            @apply mt-4 block border-t;
+        }
+
+        .mobile-disclosure + .mobile-disclosure {
+            @apply mt-0;
+        }
+
+        .mobile-disclosure > .btn {
+            @apply flex min-h-14 w-full justify-between px-1 text-[0.9375rem] font-medium;
+        }
+
+        .mobile-disclosure > .btn[aria-expanded='true'] svg {
+            @apply rotate-180;
+        }
+
+        .js .mobile-disclosure > div:not([data-expanded='true']) {
+            @apply hidden;
+        }
+
+        .mobile-disclosure > div[data-expanded='true'] {
+            @apply mb-4 grid gap-3;
+        }
+    }
+}

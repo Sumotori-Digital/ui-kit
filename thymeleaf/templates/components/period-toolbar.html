@@ -5,7 +5,18 @@
       x-data="{ open: false }" th:hx-get="${target != null} ? @{${url}} : null" th:hx-target="${target}" th:hx-select="${target}"
       hx-swap="outerHTML" hx-push-url="true">
     <div class="period-toolbar-main">
-        <nav th:replace="~{components/period-presets :: periodPresets(url=${url})}"></nav>
+        <button type="button" class="btn sheet-trigger" data-variant="outline" th:popovertarget="${id + '-presets'}">
+            <svg th:replace="~{components/icon :: calendar}"></svg>
+            <span th:text="${range ?: 'Выбрать период'}"></span>
+            <svg th:replace="~{components/icon :: chevron-down}"></svg>
+        </button>
+        <div class="mobile-sheet" th:id="${id + '-presets'}" aria-label="Выбор периода">
+            <header th:replace="~{components/shell :: sheetHeader('Выбор периода')}"></header>
+            <nav th:replace="~{components/period-presets :: periodPresets(url=${url})}"></nav>
+            <button type="button" class="btn" data-variant="outline" @click="open = !open; if (open) $nextTick(() => $el.closest('form').querySelector('.period-toolbar-fields input').focus())">
+                <span x-text="open ? 'Скрыть выбор дат' : 'Свой период'">Свой период</span>
+            </button>
+        </div>
         <div class="period-toolbar-end">
             <span class="period-toolbar-range" th:if="${range}" th:text="${range}"></span>
             <button type="button" class="btn" data-variant="outline" data-size="sm"

@@ -8,3 +8,24 @@
         @apply whitespace-nowrap;
     }
 }
+
+@layer components {
+    @media (max-width: 55.99rem) {
+        .period-presets,
+        .period-presets > .button-group {
+            @apply w-full;
+        }
+
+        .period-presets > .button-group {
+            @apply grid grid-cols-3 gap-1 rounded-xl bg-muted p-1;
+        }
+
+        .period-presets > .button-group > .btn {
+            @apply m-0 h-auto min-h-11 min-w-0 rounded-lg border-transparent bg-transparent px-1 py-1 text-center text-[0.8125rem] leading-tight whitespace-normal text-muted-foreground shadow-none;
+        }
+
+        .period-presets > .button-group > .btn[aria-current] {
+            @apply bg-card font-semibold text-primary shadow-sm;
+        }
+    }
+}

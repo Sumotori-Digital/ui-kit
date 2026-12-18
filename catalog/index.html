@@ -988,8 +988,65 @@
     </div></section></div>
     <pre class="sg-usage">&lt;table class="table" data-mobile="records"&gt;…&lt;/table&gt;</pre>
     <p class="sg-note">На узкой ширине заголовки становятся подписями значений. Действия и формы остаются в той же строке данных. Без JavaScript сохраняется обычная таблица.</p>
+    <h3 class="sg-title">Сводка показателей</h3>
+    <div class="stat-summary">
+        <dl class="stat"><dt>Заказов</dt><dd>18</dd></dl>
+        <dl class="stat" data-variant="accent"><dt>Сумма</dt><dd>¥425,000</dd></dl>
+    </div>
+    <pre class="sg-usage">&lt;div class="stat-summary"&gt;…&lt;/div&gt;</pre>
+
+    <h3 class="sg-title">Просмотр и редактирование на телефоне</h3>
+    <form class="form">
+        <div class="form-preview">
+            <p>Основной склад</p>
+            <button type="button" class="btn" data-variant="outline">Редактировать</button>
+        </div>
+        <fieldset class="field">
+            <label for="sg-preview-name">Название</label>
+            <input id="sg-preview-name" class="input" value="Основной склад">
+        </fieldset>
+    </form>
+    <p class="sg-note">Для сохранённой записи без ошибок добавьте components/shell :: formPreview первым элементом формы. Для создания сразу показывайте поля. Параметр mobileActions у pageHeader задаёт уникальный идентификатор панели действий. В periodToolbar выбор периода открывается по текущему диапазону дат.</p>
+
+    <h3 class="sg-title">Действия на телефоне</h3>
+    <button class="btn sheet-trigger" type="button" popovertarget="sg-sheet">Действия</button>
+    <div class="mobile-sheet" id="sg-sheet" aria-label="Действия">
+        <header><strong>Действия</strong><button class="btn" type="button" data-variant="ghost" data-sheet-close>Закрыть</button></header>
+        <button class="btn" type="button">Скачать</button>
+        <button class="btn" type="button" data-variant="outline">Печать</button>
+    </div>
+    <p class="sg-note">Разместите кнопку .sheet-trigger перед .mobile-sheet. На телефоне действия открываются в нижней панели. На компьютере они видны сразу.</p>
+
+    <h3 class="sg-title">Компактная запись на телефоне</h3>
+    <div class="card" data-mobile="results" data-size="sm" x-data="{ options: false }">
+        <header data-layout="wrap">
+            <h2>Заказы</h2>
+            <div class="card-action">
+                <div class="result-options" id="sg-options" :data-expanded="options">
+                    <label><input type="checkbox"> Скрыть закрытые</label>
+                </div>
+            </div>
+        </header>
+        <section>
+            <div class="result-order">
+                <button type="button" class="btn" data-variant="ghost" :aria-expanded="options" aria-controls="sg-options" @click="options = !options">Ещё</button>
+                <div class="sort-select"><label for="sg-order">Сортировка</label><select class="select" id="sg-order"><option>Дата ↓</option><option>Дата ↑</option></select></div>
+            </div>
+            <ul class="mobile-records" data-density="compact" data-layout="simple">
+                <li>
+                    <div class="mobile-record-main"><a class="mobile-record-title" href="#sg-order">Заказ № 125</a><p class="mobile-record-meta">20 ноября</p></div>
+                    <details class="record-details">
+                        <summary><span class="badge">В работе</span><span>Центральный склад</span><span>⌄</span></summary>
+                        <dl class="mobile-record-facts"><div><dt>Количество</dt><dd>4</dd></div><div><dt>Сумма</dt><dd>¥12,000</dd></div></dl>
+                    </details>
+                </li>
+            </ul>
+        </section>
+    </div>
+    <p class="sg-note">Для поиска с фильтрами задайте <code>data-mobile="search"</code> на list-toolbar. Второстепенную кнопку с иконкой, доступным именем и подписью в span отмечайте <code>data-mobile-icon</code>. Для длинного списка вкладок задайте <code>data-mobile-sections="Раздел"</code> на tabs. Повторяющиеся заголовки таблицы уточняйте через <code>data-mobile-label</code> на th.</p>
     <h3 class="sg-title">Список: шапка, таблица, мобильные карточки</h3>
     <div class="grid gap-2 rounded-lg border bg-background p-4 [&amp;&gt;.page-header]:mb-0">
+        <div class="list-toolbar" data-mobile="search">
         <div class="page-header">
             <div>
                 
@@ -998,7 +1055,7 @@
             </div>
             
                 <div class="page-actions">
-                <div class="input-group w-full sm:w-72">
+                <div class="input-group search-field w-full sm:w-72">
             <span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
             <path d="m21 21-4.3-4.3"></path>
@@ -1018,7 +1075,7 @@
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 text-muted-foreground">
             <path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"></path>
         </svg>
-                    Фильтры
+                    <span class="filter-label">Фильтры</span>
                     <span id="sg-list-filters-active" class="badge" data-variant="secondary">1</span>
                 </h2>
                 <div class="card-action text-muted-foreground">
@@ -1153,6 +1210,7 @@
         </form>
         
 
+        </div>
         <div id="sg-list-card" class="card mt-2" data-size="sm">
             <header>
                 <h2>
@@ -1473,6 +1531,13 @@
     <p class="sg-note">Демо не отправляет файлы: транспорт ниже имитирует отсутствие связи. Повтор использует тот же файл. Разметка Thymeleaf: components/gallery :: photo(url, title, deleteUrl, thumbnailUrl) и pending.</p>
     <script>uiPhotos.upload = function () { return Promise.reject(new Error('Демо: нет связи. Можно повторить загрузку')); };</script>
     <h3 class="sg-title">Навигация и уведомления</h3>
+    <h3 class="sg-title">Мобильная шапка</h3>
+    <p class="sg-note">Перед main ставим header.mobile-bar с кнопкой sidebarToggle и блоком mobile-brand. В начале страницы кнопка стоит рядом с заголовком. Если есть ссылка назад, меню переходит вправо. После прокрутки в панели появляется логотип. С атрибутом data-layout="brand" логотип и меню всегда видны в отдельной строке над заголовком. Дублирующий заголовок секции формы можно оставить для экранных дикторов атрибутом data-mobile="redundant" на header.</p>
+    <pre class="sg-usage">&lt;header class="mobile-bar" data-layout="brand"&gt;
+    ~{components/shell :: sidebarToggle}
+    &lt;div class="mobile-brand"&gt;…&lt;/div&gt;
+&lt;/header&gt;
+&lt;main&gt;…&lt;/main&gt;</pre>
     <p class="sg-note">Оболочка приложения подключает sidebar-navigation.js после меню и navigation.js после main. Пути задаёт приложение через data-navigation-exclude. Метка data-ui-toast передаёт серверное уведомление общему модулю.</p>
     <pre class="sg-usage">&lt;script src="/js/navigation.js" data-ui-navigation data-navigation-exclude="/(files|logout)(/|$)"&gt;&lt;/script&gt;
 &lt;script src="/js/toast.js"&gt;&lt;/script&gt;
@@ -2559,7 +2624,7 @@
 &lt;/div&gt;</pre>
 
     <h3 class="sg-title">Табы</h3>
-    <div id="sg-tabs" class="tabs">
+    <div id="sg-tabs" class="tabs" data-mobile-sections="Раздел">
         <nav role="tablist" aria-orientation="horizontal">
             <button type="button" role="tab" id="sg-tab-1" aria-controls="sg-panel-1" aria-selected="true" tabindex="0">Общее</button>
             <button type="button" role="tab" id="sg-tab-2" aria-controls="sg-panel-2" aria-selected="false" tabindex="-1">История ТО <span class="badge" data-variant="outline">12</span></button>

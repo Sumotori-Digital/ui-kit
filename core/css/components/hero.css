@@ -13,11 +13,23 @@
     }
 
     .hero-spark {
+        contain: inline-size;
         @apply min-h-20 min-w-0 flex-1 basis-64;
     }
 
     .hero-value {
         @apply text-5xl leading-none font-semibold tracking-tight tabular-nums sm:text-6xl;
+    }
+
+    @media (max-width: 47.99rem) {
+        .hero {
+            @apply min-w-0 grid-cols-1 p-4;
+        }
+
+        .hero-value {
+            @apply min-w-0 text-3xl;
+            overflow-wrap: anywhere;
+        }
     }
 
     .hero[data-variant='destructive'] .hero-value {

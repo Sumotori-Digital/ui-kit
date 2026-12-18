@@ -3,6 +3,10 @@
         @apply flex gap-2;
     }
 
+    .scan-field > .input-group > input {
+        @apply w-0 min-w-0 flex-1;
+    }
+
     .scan-field > .input-group {
         @apply min-w-0 flex-1;
     }
